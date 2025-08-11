@@ -4,10 +4,270 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Calculadora de Jornada e Horas Noturnas</title>
-<!-- CSS and HTML content omitted for brevity, but should match previous content -->
+<style>
+  /* Reset básico */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    margin: 0;
+    padding: 0 10px 40px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  main {
+    background: #fff;
+    max-width: 600px;
+    width: 100%;
+    margin-top: 30px;
+    padding: 30px 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.1);
+  }
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-weight: 700;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px 25px;
+  }
+
+  label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+    color: #444;
+  }
+  input[type="time"], input[type="number"] {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1.8px solid #bbb;
+    transition: border-color 0.25s ease;
+  }
+  input[type="time"]:focus, input[type="number"]:focus {
+    border-color: #3a86ff;
+    outline: none;
+    box-shadow: 0 0 8px #3a86ffaa;
+  }
+
+  /* Botões agrupados */
+  .btn-group {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+  }
+  button {
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 4px 8px rgb(58 134 255 / 0.3);
+  }
+  button[type="submit"] {
+    background-color: #3a86ff;
+    color: white;
+  }
+  button[type="submit"]:hover {
+    background-color: #2e6ad9;
+  }
+  button#limpar {
+    background-color: #d7d7d7;
+    color: #333;
+    box-shadow: none;
+  }
+  button#limpar:hover {
+    background-color: #bdbdbd;
+  }
+
+  .resultado {
+    margin-top: 40px;
+    background: #e8f0fe;
+    border-radius: 10px;
+    padding: 25px 30px;
+    border: 1.5px solid #3a86ff;
+    color: #222;
+  }
+  .resultado h2 {
+    margin-top: 0;
+    font-weight: 700;
+    color: #1b3a93;
+  }
+  ul {
+    list-style: inside disc;
+    line-height: 1.6;
+  }
+  ul li b {
+    color: #0b2a6f;
+  }
+
+  .destaque {
+    display: inline-block;
+    background: #ffb7b7;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.02em;
+    color: #7d1e1e;
+  }
+
+  /* Responsividade simples */
+  @media (max-width: 480px) {
+    main {
+      padding: 20px 20px 30px;
+    }
+    form {
+      grid-template-columns: 1fr;
+    }
+    .btn-group {
+      flex-direction: column;
+    }
+    button {
+      width: 100%;
+    }
+  }
+</style>
 </head>
 <body>
-<h1>Calculadora de Jornada e Horas Noturnas</h1>
-<p>Seu conteúdo HTML vai aqui.</p>
+<main>
+  <h1>Calculadora de Jornada e Horas Noturnas</h1>
+
+  <form id="calcForm">
+    <div>
+      <label for="entrada">Entrada</label>
+      <input type="time" id="entrada" required value="15:00" />
+    </div>
+
+    <div>
+      <label for="saidaAlmoco">Saída para almoço</label>
+      <input type="time" id="saidaAlmoco" required value="18:00" />
+    </div>
+
+    <div>
+      <label for="voltaAlmoco">Volta do almoço</label>
+      <input type="time" id="voltaAlmoco" required value="19:00" />
+    </div>
+
+    <div>
+      <label for="jornada">Jornada contratual (horas:min)</label>
+      <input type="time" id="jornada" required value="07:20" />
+    </div>
+
+    <div>
+      <label for="horasExtras">Horas extras previstas (hh:mm)</label>
+      <input type="time" id="horasExtras" required value="02:00" />
+    </div>
+
+    <div>
+      <label for="inicioNoturno">Início do adicional noturno (padrão CLT)</label>
+      <input type="time" id="inicioNoturno" required value="22:00" />
+    </div>
+
+    <div class="btn-group">
+      <button type="submit">Calcular saída</button>
+      <button type="button" id="limpar">Limpar</button>
+    </div>
+  </form>
+
+  <section class="resultado" id="resultado" style="display:none;">
+    <h2>Resultado:</h2>
+    <div id="resumo"></div>
+    <h3>Horário exato para ir embora: <span class="destaque" id="horarioSaida"></span></h3>
+  </section>
+</main>
+
+<script>
+  function toMinutes(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function toHHmm(minutos) {
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  }
+
+  function timeToMinutes(input) {
+    return toMinutes(input);
+  }
+
+  function cltToReal(minutosNoturnos) {
+    return minutosNoturnos * (52.5 / 60);
+  }
+
+  document.getElementById('calcForm').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const entrada = document.getElementById('entrada').value;
+    const saidaAlmoco = document.getElementById('saidaAlmoco').value;
+    const voltaAlmoco = document.getElementById('voltaAlmoco').value;
+    const jornada = document.getElementById('jornada').value;
+    const horasExtras = document.getElementById('horasExtras').value;
+    const inicioNoturno = document.getElementById('inicioNoturno').value;
+
+    const entradaMin = timeToMinutes(entrada);
+    const saidaAlmocoMin = timeToMinutes(saidaAlmoco);
+    const voltaAlmocoMin = timeToMinutes(voltaAlmoco);
+    const jornadaMin = toMinutes(jornada);
+    const horasExtrasMin = toMinutes(horasExtras);
+    const inicioNoturnoMin = timeToMinutes(inicioNoturno);
+
+    const antesAlmoco = saidaAlmocoMin - entradaMin;
+    const totalCumprir = jornadaMin + horasExtrasMin;
+    const faltaAposAlmoco = totalCumprir - antesAlmoco;
+
+    let tempoDisponivelDiurno = 0;
+    if(inicioNoturnoMin > voltaAlmocoMin) {
+      tempoDisponivelDiurno = inicioNoturnoMin - voltaAlmocoMin;
+    }
+
+    const diurnoCumprido = Math.min(faltaAposAlmoco, tempoDisponivelDiurno);
+
+    let creditoNoturno = faltaAposAlmoco - diurnoCumprido;
+    if(creditoNoturno < 0) creditoNoturno = 0;
+
+    const tempoNoturnoReal = cltToReal(creditoNoturno);
+
+    const saidaRealMin = voltaAlmocoMin + diurnoCumprido + tempoNoturnoReal;
+
+    const resumo = `
+      <ul>
+        <li>Tempo trabalhado antes do almoço: <b>${toHHmm(antesAlmoco)}</b></li>
+        <li>Crédito total a cumprir (jornada + extras): <b>${toHHmm(totalCumprir)}</b></li>
+        <li>Falta cumprir após o almoço (crédito): <b>${toHHmm(faltaAposAlmoco)}</b></li>
+        <li>Tempo disponível até ${inicioNoturno} (diurno): <b>${toHHmm(tempoDisponivelDiurno)}</b></li>
+        <li>Do restante, cumprido em período diurno: <b>${toHHmm(diurnoCumprido)}</b></li>
+        <li>Crédito que cairá no período noturno: <b>${toHHmm(creditoNoturno)}</b></li>
+        <li>Tempo real necessário no relógio no noturno: <b>${toHHmm(Math.round(tempoNoturnoReal))}</b></li>
+      </ul>
+    `;
+
+    document.getElementById('resumo').innerHTML = resumo;
+    document.getElementById('horarioSaida').textContent = toHHmm(Math.round(saidaRealMin));
+    document.getElementById('resultado').style.display = 'block';
+  });
+
+  document.getElementById('limpar').addEventListener('click', () => {
+    document.getElementById('calcForm').reset();
+    document.getElementById('resultado').style.display = 'none';
+  });
+</script>
+
 </body>
 </html>
