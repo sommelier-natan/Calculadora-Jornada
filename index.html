@@ -198,10 +198,10 @@
   }
 
   function toHHmm(minutos) {
-    const h = Math.floor(minutos / 60);
-    const m = minutos % 60;
-    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
-  }
+  const h = Math.floor(minutos / 60) % 24;  // aqui aplica o % 24 para voltar no relógio
+  const m = minutos % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
 
   function timeToMinutes(input) {
     return toMinutes(input);
